@@ -13,8 +13,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 #top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;gap:6px;align-items:center;pointer-events:none}
-#top .ttl{font-family:"Dela Gothic One";font-size:15px;letter-spacing:.02em;flex:1;text-shadow:0 1px 8px #000}
-.ib{pointer-events:auto;height:36px;min-width:36px;padding:0 10px;border-radius:18px;background:#141a25cc;border:1px solid var(--line);font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
+#top .ttl{white-space:nowrap;min-width:0;font-family:"Dela Gothic One";font-size:14px;letter-spacing:.02em;flex:1;text-shadow:0 1px 8px #000}
+.ib.on{background:#3a2e1a;border-color:var(--acc);color:#ffe2ad}
+.ib{pointer-events:auto;height:36px;min-width:34px;padding:0 8px;border-radius:18px;background:#141a25cc;border:1px solid var(--line);font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
 #hud{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 54px);pointer-events:none}
 #gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .g{background:#141a25cc;border:1px solid var(--line);border-radius:10px;padding:5px 7px 6px;backdrop-filter:blur(6px)}
@@ -26,13 +27,19 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #state .chip{display:inline-flex;align-items:center;gap:6px;background:#141a25cc;border:1px solid var(--line);border-radius:14px;padding:4px 10px;backdrop-filter:blur(6px)}
 #state .dot{width:10px;height:10px;border-radius:50%}
 #here{color:#c8d0de;font-weight:500}
-#choice{position:fixed;left:0;right:0;bottom:0;padding:14px 14px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(0deg,#0a0e14f2 70%,#0a0e1400);text-align:center}
-#choice p{margin:0 0 10px;font-size:13px;font-weight:700;color:#dfe6f2}
-#choice .row{display:flex;gap:10px;justify-content:center}
-#choice button{flex:1;max-width:190px;min-height:52px;border-radius:14px;background:#1c2536;border:2px solid #34425c;font-weight:900;font-size:15px;padding:6px 8px;line-height:1.25}
+#note{pointer-events:auto;margin-top:6px;padding:7px 10px;border-radius:10px;border-left:3px solid var(--acc);background:#141a25b5;backdrop-filter:blur(6px);font-size:12px;line-height:1.6;color:#d5dbe8;animation:fd .3s ease-out}
+#note b{display:block;color:var(--acc);font-size:12px;margin-bottom:1px}
+@keyframes fd{from{opacity:0;transform:translateY(-4px)}}
+#choice{position:fixed;left:156px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);padding:10px;background:#0a0e14ea;border:1px solid var(--line);border-radius:16px;text-align:center}
+#stick{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:130px;height:130px;border-radius:50%;background:#141a25b0;border:2px solid #34425c;touch-action:none;user-select:none}
+#stick:before{content:'';position:absolute;inset:34px;border-radius:50%;border:1px dashed #34425c}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a99,#ff4d63 60%,#b81f3a);box-shadow:0 4px 14px #000a;pointer-events:none}
+#choice p{margin:0 0 8px;font-size:12px;font-weight:700;color:#dfe6f2}
+#choice .row{display:flex;flex-direction:column;gap:8px}
+#choice button{min-height:44px;border-radius:12px;background:#1c2536;border:2px solid #34425c;font-weight:900;font-size:15px;padding:6px 8px;line-height:1.25}
 #choice button.on{border-color:var(--acc);background:#3a2e1a;color:#ffe2ad}
 #choice small{display:block;margin-top:8px;color:var(--mut);font-size:11px}
-#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#141a25ee;border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:12px;font-weight:700;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .25s}
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 170px);transform:translateX(-50%);background:#141a25ee;border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:12px;font-weight:700;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .25s}
 #msg.on{opacity:1}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:var(--pan);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -20px 60px #000b;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
@@ -59,9 +66,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="top"><div class="ttl">血液の旅</div>
-<button class="ib" id="bOv">全体図</button><button class="ib" id="bSp">ふつう</button><button class="ib" id="bBook">ずかん</button><button class="ib" id="bSnd">音</button></div>
-<div id="hud"><div id="gauges"></div><div id="state"><span class="chip"><span class="dot" id="sdot"></span><span id="stxt"></span></span><span id="here"></span></div></div>
-<div id="choice" hidden><p id="cp"></p><div class="row" id="cr"></div><small>ラベルをタップすると解説が読めるよ</small></div>
+<button class="ib" id="bOv">全体図</button><button class="ib" id="bAuto">オート</button><button class="ib" id="bSp">ふつう</button><button class="ib" id="bBook">ずかん</button><button class="ib" id="bSnd">音</button></div>
+<div id="hud"><div id="gauges"></div><div id="state"><span class="chip"><span class="dot" id="sdot"></span><span id="stxt"></span></span><span id="here"></span></div><div id="note" hidden><b id="nt"></b><span id="nb"></span></div></div>
+<div id="choice" hidden><p id="cp"></p><div class="row" id="cr"></div></div><div id="stick"><div id="knob"></div></div>
 <div id="msg"></div>
 <div id="card" class="sheet" hidden><span class="tag" id="cg"></span><h2 id="ct"></h2><p id="cb"></p>
 <div id="cq" hidden><p class="qq" id="cqq"></p><div id="cqo"></div><p class="x" id="cqx" hidden></p></div>
@@ -69,7 +76,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="book" class="sheet" hidden><span class="tag">ずかん</span><h2>見つけたことば</h2><div id="bl"></div><button class="btn sub" id="bcl">もどる</button></div>
 <div id="ttl" class="sheet"><h1>あなたは<em>赤血球</em>。<br>からだの中を、<br>探検しよう。</h1>
 <p>心臓を出発して、肺・脳・肝臓・小腸・腎臓をめぐる、終わりのない旅。スコアも制限時間もありません。</p>
-<ul><li>分かれ道で、行き先を自分で選ぶ</li><li>心臓の弁は、開くまで待つ</li><li>地図のラベルをタップすると解説が読める</li></ul>
+<ul><li>左下のスティックで、血管の中を自由に進む（キーボードは矢印／WASD）</li><li>分かれ道では、行きたい方向へスティックを倒す</li><li>逆流しようとすると、弁に止められる</li><li>地図のラベルをタップすると解説が読める</li></ul>
 <button class="btn" id="go">旅に出る</button></div>
 <script>
 /* ---------- core: 血液の循環マップ（教科書の図に沿った経路グラフ）----------
@@ -135,22 +142,27 @@ function newSim(){
   return s;
 }
 function pickEdge(s,node,id){s.want[node]=id;if(s.choice===node&&OUT[node].indexOf(id)>=0){s.ev.push({k:'pick',node:node,e:id});}}
-function stepSim(s,dt){
-  s.t+=dt;var e=E[s.e],i,m,mul=s.speed;
+function stepSim(s,dt,inp){
+  inp=inp||{t:1};
+  s.t+=dt;var e=E[s.e],i,m,mul=s.speed,tt=inp.t;
   if(s.boost>0){mul*=BOOST;s.boost-=dt;if(s.boost<0)s.boost=0;}
   if(e.k==='bed')mul*=BED_F;
-  var v=BASE*mul,nd=s.d+v*dt;s.wait=null;
-  /* 弁 */
-  for(i=0;i<e.valves.length;i++){
-    var g=e.valves[i];
-    if(s.d<g.at&&nd>=g.at){
-      if(gateIsOpen(g,s.t)){s.ev.push({k:'mark',id:g.id,valve:g});if(g.type==='sl')s.boost=0.9;}
-      else{nd=g.at-0.01;s.wait=g;}
-    }else if(s.d>=g.at-0.011&&s.d<g.at&&!gateIsOpen(g,s.t)){nd=s.d;s.wait=g;}
+  if(Math.abs(tt)<0.12)tt=0;
+  var nd=s.d+BASE*mul*tt*dt;s.wait=null;
+  if(tt<0){
+    /* 逆流しようとした：弁か、辺の始まりで止められる */
+    for(i=0;i<e.valves.length;i++){var gv=e.valves[i];if(s.d>gv.at&&nd<=gv.at){nd=gv.at+0.02;blockEv(s,{valve:gv});}}
+    if(nd<0){nd=0;blockEv(s,{edge:e});}
+  }else if(tt>0){
+    for(i=0;i<e.valves.length;i++){
+      var g=e.valves[i];
+      if(s.d<g.at&&nd>=g.at){
+        if(gateIsOpen(g,s.t)){s.ev.push({k:'mark',id:g.id,valve:g});if(g.type==='sl')s.boost=0.9;}
+        else{nd=g.at-0.01;s.wait=g;}
+      }
+    }
+    for(i=0;i<e.marks.length;i++){m=e.marks[i];var md=m.at*e.len;if(s.d<md&&nd>=md)s.ev.push({k:'mark',id:m.id});}
   }
-  /* マーク */
-  for(i=0;i<e.marks.length;i++){m=e.marks[i];var md=m.at*e.len;if(s.d<md&&nd>=md)s.ev.push({k:'mark',id:m.id});}
-  /* 毛細血管などでの血液の変化 */
   if(e.fx){var k=1-Math.exp(-dt*0.9),key;for(key in e.fx)s.bl[key]+=(e.fx[key]-s.bl[key])*k;}
   s.d=nd;
   if(s.d>=e.len){
@@ -160,10 +172,12 @@ function stepSim(s,dt){
     if(nx){var left=s.d-e.len;s.e=nx;s.d=left;s.choice=null;s.ev.push({k:'enter',e:nx});if(e.to==='ra')s.laps++;}
     else{s.d=e.len;if(s.choice!==e.to){s.choice=e.to;s.ev.push({k:'choice',node:e.to});}}
   }
-  /* 分岐が近づいたら選択肢を出す */
   var rem=E[s.e].len-s.d;
   if(!s.choice&&choiceFor(E[s.e].to)&&rem<46){s.choice=E[s.e].to;s.ev.push({k:'choice',node:s.choice});}
+  if(s.choice&&choiceFor(E[s.e].to)&&rem>=46&&s.choice===E[s.e].to){s.choice=null;s.ev.push({k:'choice',node:null});}
 }
+var lastBlock=-9;
+function blockEv(s,o){if(s.t-lastBlock<1.2)return;lastBlock=s.t;o.k='block';s.ev.push(o);}
 function oxyState(s){return s.bl.o2>=0.62?'a':'v';}
 
 /* ---------- 解説（中学理科）。g: 分類 / t: 名前 / b: 本文 / q: 確認問題（採点なし）---------- */
@@ -215,6 +229,7 @@ var CW=0,CH=0,DPR=1;
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);}
 resize();addEventListener('resize',resize);
 var S=newSim(),seen={},inQ={},Q=[],cur=null,started=false,ov=true,here='',lastMark='';
+var SK={x:0,y:0},KEYS={},auto=false,forceT=null,flashId='',flashUntil=0;
 var CAM={x:120,y:235,z:1},SPD=[0.6,1,1.8],SPN=['ゆっくり','ふつう','はやい'],spi=1,mute=true,PT=[],spawnT=0,ACT=0;
 try{seen=JSON.parse(localStorage.getItem('circ_seen')||'{}')||{};mute=localStorage.getItem('circ_mute')!=='0';}catch(e){}
 function save(){try{localStorage.setItem('circ_seen',JSON.stringify(seen));}catch(e){}}
@@ -232,8 +247,13 @@ var LABELS=[
 var PROMPT={pf:'肺動脈が左右に分かれます。どっちの肺へ？',arch:'大動脈が枝分かれ。頭へ行く？ それとも体の下へ？',a1:'肝臓への枝分かれです',a2:'小腸への枝分かれです',a3:'腎臓への枝分かれです'};
 /* ---------- カード ---------- */
 function paused(){return !started||cur!==null||!$('book').hidden;}
-function enqueue(id){if(!FACTS[id]||seen[id]||inQ[id])return;inQ[id]=1;Q.push(id);if(cur===null)nextCard();}
-function nextCard(){if(!Q.length){cur=null;$('card').hidden=true;return;}openCard(Q.shift());}
+var NQ=[],noteT=0,noteId=null;
+function enqueue(id){if(!FACTS[id]||seen[id]||inQ[id])return;inQ[id]=1;NQ.push(id);if(noteId===null)nextNote();}
+function nextNote(){if(!NQ.length){noteId=null;$('note').hidden=true;return;}showNote(NQ.shift());}
+function showNote(id){var f=FACTS[id];noteId=id;seen[id]=1;delete inQ[id];save();$('nt').textContent=f.t;$('nb').textContent=f.b;
+  var n=$('note');n.hidden=true;void n.offsetWidth;n.hidden=false;noteT=4.5+f.b.length/10;if(NQ.length>1)noteT=Math.min(noteT,5);}
+$('note').onclick=nextNote;
+function nextCard(){$('card').hidden=true;}
 function openCard(id){
   var f=FACTS[id],gn='';GROUPS.forEach(function(g){if(g[0]===f.g)gn=g[1];});
   cur=id;$('cg').textContent=gn;$('ct').textContent=f.t;$('cb').textContent=f.b;
@@ -258,15 +278,16 @@ $('bcl').onclick=function(){$('book').hidden=true;};
 $('bl').addEventListener('click',function(ev){var b=ev.target.closest('.it');if(b&&b.dataset.id){openCard(b.dataset.id);}});
 /* ボタン */
 $('bOv').onclick=function(){ov=!ov;$('bOv').textContent=ov?'もどる':'全体図';};
+$('bAuto').onclick=function(){auto=!auto;$('bAuto').classList.toggle('on',auto);};
 $('bSp').onclick=function(){spi=(spi+1)%3;S.speed=SPD[spi];$('bSp').textContent=SPN[spi];};
 $('bSnd').onclick=function(){mute=!mute;try{localStorage.setItem('circ_mute',mute?'1':'0');}catch(e){}upSnd();if(!mute)beep(0);};
-function upSnd(){$('bSnd').textContent=mute?'音 OFF':'音 ON';}upSnd();
-$('go').onclick=function(){$('ttl').hidden=true;started=true;ov=false;$('bOv').textContent='全体図';setTimeout(function(){enqueue('rbc');},900);};
+function upSnd(){$('bSnd').textContent=mute?'音 ×':'音';$('bSnd').classList.toggle('on',!mute);}upSnd();
+$('go').onclick=function(){$('ttl').hidden=true;started=true;ov=false;$('bOv').textContent='全体図';setTimeout(function(){enqueue('rbc');},900);setTimeout(function(){toast('左下のスティックで進もう');},1200);};
 $('cr').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||!S.choice)return;pickEdge(S,S.choice,b.dataset.e);S.ev.length=0;buildChoice();});
 function buildChoice(){
   var n=S.choice;if(!n){$('choice').hidden=true;return;}
   var o=OUT[n],h='';o.forEach(function(id){h+='<button data-e="'+id+'" class="'+(S.want[n]===id?'on':'')+'">'+E[id].label+'</button>';});
-  $('cp').textContent=PROMPT[n]||'どっちへ？';$('cr').innerHTML=h;$('choice').hidden=false;
+  $('cp').textContent=(PROMPT[n]||'どっちへ？')+'　スティックを一度はなして、行きたい方向へ倒そう';$('cr').innerHTML=h;$('choice').hidden=false;
 }
 var msgT=0;function toast(t){$('msg').textContent=t;$('msg').classList.add('on');msgT=2.2;}
 /* ラベルのタップ */
@@ -274,8 +295,41 @@ cv.addEventListener('pointerdown',function(ev){
   if(paused())return;
   var z=CAM.z,wx=CAM.x+(ev.clientX-CW/2)/z,wy=CAM.y+(ev.clientY-CH*0.46)/z,best=null,bd=1e9;
   LABELS.forEach(function(l){var hw=l[0].length*l[4]*0.5+3,dx=Math.abs(wx-l[1]),dy=Math.abs(wy-l[2]);if(dx<hw&&dy<l[4]*0.9+3){var d=dx+dy;if(d<bd){bd=d;best=l;}}});
-  if(best){if(seen[best[3]]){openCard(best[3]);}else toast('「'+best[0]+'」はまだ通っていないよ。行ってみよう');}
+  if(best){if(seen[best[3]]){NQ.length=0;showNote(best[3]);}else toast('「'+best[0]+'」はまだ通っていないよ。行ってみよう');}
 });
+/* ---------- スティック ---------- */
+(function(){
+  var st=$('stick'),kb=$('knob'),act=false;
+  function mv(ev){var r=st.getBoundingClientRect(),R=r.width/2,dx=ev.clientX-(r.left+R),dy=ev.clientY-(r.top+R),l=Math.hypot(dx,dy),m=Math.min(1,l/(R*0.75));
+    if(l>0){SK.x=dx/l*m;SK.y=dy/l*m;}kb.style.transform='translate('+SK.x*R*0.62+'px,'+SK.y*R*0.62+'px)';}
+  st.addEventListener('pointerdown',function(ev){act=true;try{st.setPointerCapture(ev.pointerId);}catch(e){}mv(ev);ev.preventDefault();});
+  st.addEventListener('pointermove',function(ev){if(act)mv(ev);});
+  function up(){act=false;SK.x=0;SK.y=0;kb.style.transform='';}
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  addEventListener('keydown',function(ev){KEYS[ev.key.toLowerCase()]=1;});addEventListener('keyup',function(ev){KEYS[ev.key.toLowerCase()]=0;});
+})();
+function inVec(){
+  var x=SK.x,y=SK.y;
+  if(KEYS.arrowleft||KEYS.a)x-=1;if(KEYS.arrowright||KEYS.d)x+=1;if(KEYS.arrowup||KEYS.w)y-=1;if(KEYS.arrowdown||KEYS.s)y+=1;
+  var l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}return [x,y];
+}
+function getInp(){
+  var v=inVec(),p=posOn(E[S.e],S.d),t=v[0]*Math.cos(p.ang)+v[1]*Math.sin(p.ang);
+  if(forceT!==null)t=forceT;
+  else if(auto&&Math.abs(t)<0.12&&Math.hypot(v[0],v[1])<0.3)t=1;
+  return {t:t};
+}
+var nodeKey='',armed=false,arrV=null;
+function stickPick(){
+  var n=S.choice,e=E[S.e];if(!n||S.d<e.len-0.5){nodeKey='';return;}
+  var v=inVec(),l=Math.hypot(v[0],v[1]);
+  if(nodeKey!==S.e){nodeKey=S.e;armed=l<0.3;arrV=l>=0.3?[v[0]/l,v[1]/l]:null;}
+  if(l<0.3)armed=true;else if(!armed&&arrV&&(v[0]*arrV[0]+v[1]*arrV[1])/l<0.7)armed=true;
+  if(!armed||l<0.5)return;
+  var best=null,bd=0.6;
+  OUT[n].forEach(function(id){var q=E[id].pts,a=q[0],b=q[1],dx=b[0]-a[0],dy=b[1]-a[1],dl=Math.hypot(dx,dy)||1,d=(dx*v[0]+dy*v[1])/dl/l;if(d>bd){bd=d;best=id;}});
+  if(best&&S.want[n]!==best){pickEdge(S,n,best);S.ev.length=0;buildChoice();}
+}
 /* ---------- イベント処理 ---------- */
 function onMark(id){
   if(FACTS[id])here=FACTS[id].t;
@@ -293,6 +347,10 @@ function handle(){
       buildChoice();
     }
     else if(e.k==='choice')buildChoice();
+    else if(e.k==='block'){
+      if(e.valve){var vf=FACTS[e.valve.id];flashId=e.valve.id;flashUntil=ACT+0.8;toast('🚫 '+vf.t.replace('（弁）','')+'があるよ！血液は逆流できない');beep(1);if(!seen[e.valve.id])enqueue(e.valve.id);}
+      else{var kk=e.edge.k;toast(kk==='v'?'🚫 静脈の弁があって、血液は戻れないよ':(kk==='a'?'🚫 心臓の弁が逆流を止めているよ':'🚫 毛細血管から先は一方通行だよ'));}
+    }
   }
   ev.length=0;
 }
@@ -347,7 +405,8 @@ function pipes(){
 }
 function drawChoiceGlow(){
   if(!S.choice)return;var o=OUT[S.choice],k=0.5+0.5*Math.sin(S.t*6+ACT*6);
-  o.forEach(function(id){var e=E[id];path(e.pts);cx.strokeStyle=(S.want[S.choice]===id)?'rgba(255,184,77,.85)':'rgba(255,255,255,'+(0.18+0.25*k)+')';cx.lineWidth=e.w+4.5;cx.stroke();});
+  o.forEach(function(id){var e=E[id];path(e.pts);cx.strokeStyle=(S.want[S.choice]===id)?'rgba(255,184,77,.85)':'rgba(255,255,255,'+(0.18+0.25*k)+')';cx.lineWidth=e.w+4.5;cx.stroke();
+    var p=posOn(e,22);cx.font='900 5px "Zen Kaku Gothic New",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=1.6;cx.strokeStyle='#0a0e14';cx.strokeText(e.label,p.x,p.y-9);cx.fillStyle='#ffe2ad';cx.fillText(e.label,p.x,p.y-9);});
 }
 function drawFlow(){
   var i,j,e,n,sp,d,p,f;
@@ -366,7 +425,7 @@ function drawFlow(){
 function drawValves(){
   EL.forEach(function(e){e.valves.forEach(function(g){
     var p=posOn(e,g.at),op=gateOpen(g,S.t),hw=e.w/2+0.6,cl=1-op;
-    cx.save();cx.translate(p.x,p.y);cx.rotate(p.ang);cx.strokeStyle='#fff6dc';cx.lineWidth=1.7;cx.lineCap='round';
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.ang);var fl=(flashId===g.id&&ACT<flashUntil);cx.strokeStyle=fl?'#ffb84d':'#fff6dc';cx.lineWidth=fl?3:1.7;cx.lineCap='round';
     [-1,1].forEach(function(sg){cx.beginPath();cx.moveTo(-1.5,sg*hw);cx.lineTo(3.2,sg*hw*(1-0.92*cl));cx.stroke();});
     cx.restore();
   });});
@@ -421,9 +480,10 @@ var last=0;
 function frame(now){
   var dt=Math.min(0.05,(now-last)/1000||0);last=now;ACT+=dt;
   if(started&&!paused()){
-    stepSim(S,dt);handle();spawn(dt);
+    stepSim(S,dt,getInp());handle();stickPick();spawn(dt);
     var ph=phase(S.t);if(ph<lastPh)beep(0);if(lastPh<0.5&&ph>=0.5)beep(1);lastPh=ph;
   }else if(!started){S.t+=dt*0.6;}
+  if(noteId!==null&&!paused()){noteT-=dt;if(noteT<=0)nextNote();}
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('on');}
   camStep(dt);
   cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0a0e14';cx.fillRect(0,0,cv.width,cv.height);
@@ -433,7 +493,7 @@ function frame(now){
   if(started)hud();
   requestAnimationFrame(frame);
 }
-window.__dbg={S:S,seen:seen,pick:function(n,id){pickEdge(S,n,id);buildChoice();},skip:function(n){S.speed=n;},cam:CAM};
+window.__dbg={sk:function(x,y){SK.x=x;SK.y=y;},force:function(t){forceT=t;},S:S,seen:seen,pick:function(n,id){pickEdge(S,n,id);buildChoice();},skip:function(n){S.speed=n;},cam:CAM};
 requestAnimationFrame(frame);
 })();
 </script></body></html>

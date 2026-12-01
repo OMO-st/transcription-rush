@@ -1,0 +1,441 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>血液の旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e14;--fg:#eef1f6;--mut:#8b95a7;--pan:#141a25;--line:#273042;--red:#ff4d63;--blue:#5aa2ff;--acc:#ffb84d;--ok:#4fd18b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;gap:6px;align-items:center;pointer-events:none}
+#top .ttl{font-family:"Dela Gothic One";font-size:15px;letter-spacing:.02em;flex:1;text-shadow:0 1px 8px #000}
+.ib{pointer-events:auto;height:36px;min-width:36px;padding:0 10px;border-radius:18px;background:#141a25cc;border:1px solid var(--line);font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
+#hud{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 54px);pointer-events:none}
+#gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g{background:#141a25cc;border:1px solid var(--line);border-radius:10px;padding:5px 7px 6px;backdrop-filter:blur(6px)}
+.g b{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:#c8d0de;white-space:nowrap}
+.g i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.g .bar{height:5px;border-radius:3px;background:#0b1018;margin-top:4px;overflow:hidden}
+.g .bar span{display:block;height:100%;width:50%;border-radius:3px;transition:width .2s linear}
+#state{margin-top:6px;display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;text-shadow:0 1px 6px #000}
+#state .chip{display:inline-flex;align-items:center;gap:6px;background:#141a25cc;border:1px solid var(--line);border-radius:14px;padding:4px 10px;backdrop-filter:blur(6px)}
+#state .dot{width:10px;height:10px;border-radius:50%}
+#here{color:#c8d0de;font-weight:500}
+#choice{position:fixed;left:0;right:0;bottom:0;padding:14px 14px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(0deg,#0a0e14f2 70%,#0a0e1400);text-align:center}
+#choice p{margin:0 0 10px;font-size:13px;font-weight:700;color:#dfe6f2}
+#choice .row{display:flex;gap:10px;justify-content:center}
+#choice button{flex:1;max-width:190px;min-height:52px;border-radius:14px;background:#1c2536;border:2px solid #34425c;font-weight:900;font-size:15px;padding:6px 8px;line-height:1.25}
+#choice button.on{border-color:var(--acc);background:#3a2e1a;color:#ffe2ad}
+#choice small{display:block;margin-top:8px;color:var(--mut);font-size:11px}
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#141a25ee;border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:12px;font-weight:700;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .25s}
+#msg.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:var(--pan);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -20px 60px #000b;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet h2{margin:4px 0 8px;font-size:22px;font-weight:900}
+.sheet p{margin:0 0 12px;font-size:15px;line-height:1.75;color:#d5dbe8}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--acc);border:1px solid #5a4620;border-radius:10px;padding:2px 9px}
+.btn{display:block;width:100%;min-height:50px;border-radius:14px;background:var(--red);color:#fff;font-weight:900;font-size:16px;margin-top:8px}
+.btn.sub{background:#1c2536;border:1px solid #34425c}
+#cq{margin:4px 0 8px;padding:12px;border-radius:14px;background:#0e131c;border:1px solid var(--line)}
+#cq .qq{font-weight:900;font-size:14px;color:#ffe2ad;margin:0 0 8px}
+#cq .o{display:block;width:100%;text-align:left;min-height:44px;margin-top:6px;padding:8px 12px;border-radius:10px;background:#1c2536;border:1px solid #34425c;font-weight:700;font-size:14px}
+#cq .o.ok{background:#12382a;border-color:var(--ok)}
+#cq .o.ng{background:#3a1f26;border-color:#a44}
+#cq .x{margin:10px 0 0;font-size:13px;color:#cfd7e6;line-height:1.7}
+#book h3{margin:14px 0 6px;font-size:13px;color:var(--mut);letter-spacing:.08em}
+#book .it{display:inline-block;margin:0 6px 6px 0;padding:7px 12px;border-radius:12px;background:#1c2536;border:1px solid #34425c;font-size:13px;font-weight:700}
+#book .it.no{opacity:.35;pointer-events:none}
+#card{z-index:5}
+#ttl{inset:0;max-height:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;background:#0a0e14d9;backdrop-filter:blur(3px);padding:24px}
+#ttl h1{font-family:"Dela Gothic One";font-weight:400;font-size:34px;line-height:1.25;margin:0 0 12px;word-break:auto-phrase}
+#ttl h1 em{font-style:normal;color:var(--red)}
+#ttl p{font-size:14px}
+#ttl ul{margin:0 0 16px;padding-left:18px;color:#c8d0de;font-size:13px;line-height:1.9}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="top"><div class="ttl">血液の旅</div>
+<button class="ib" id="bOv">全体図</button><button class="ib" id="bSp">ふつう</button><button class="ib" id="bBook">ずかん</button><button class="ib" id="bSnd">音</button></div>
+<div id="hud"><div id="gauges"></div><div id="state"><span class="chip"><span class="dot" id="sdot"></span><span id="stxt"></span></span><span id="here"></span></div></div>
+<div id="choice" hidden><p id="cp"></p><div class="row" id="cr"></div><small>ラベルをタップすると解説が読めるよ</small></div>
+<div id="msg"></div>
+<div id="card" class="sheet" hidden><span class="tag" id="cg"></span><h2 id="ct"></h2><p id="cb"></p>
+<div id="cq" hidden><p class="qq" id="cqq"></p><div id="cqo"></div><p class="x" id="cqx" hidden></p></div>
+<button class="btn" id="cok">つづける</button></div>
+<div id="book" class="sheet" hidden><span class="tag">ずかん</span><h2>見つけたことば</h2><div id="bl"></div><button class="btn sub" id="bcl">もどる</button></div>
+<div id="ttl" class="sheet"><h1>あなたは<em>赤血球</em>。<br>からだの中を、<br>探検しよう。</h1>
+<p>心臓を出発して、肺・脳・肝臓・小腸・腎臓をめぐる、終わりのない旅。スコアも制限時間もありません。</p>
+<ul><li>分かれ道で、行き先を自分で選ぶ</li><li>心臓の弁は、開くまで待つ</li><li>地図のラベルをタップすると解説が読める</li></ul>
+<button class="btn" id="go">旅に出る</button></div>
+<script>
+/* ---------- core: 血液の循環マップ（教科書の図に沿った経路グラフ）----------
+   world 240 x 470。辺(edge)は折れ線。k: a=動脈側(赤) v=静脈側(青) bed=毛細血管(色が変わる)
+   弁は心拍(P)に合わせて開閉。分岐ノードでは選んだ辺へ進む。得点なし・終わりなし。 */
+var WW=240,WH=470,P=1.0,BASE=36,BED_F=0.55,BOOST=1.45;
+var E={},OUT={},EL=[];
+function ed(id,from,to,k,pts,o){
+  o=o||{};var L=0,cum=[0],i;
+  for(i=1;i<pts.length;i++){L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);cum.push(L);}
+  var e={id:id,from:from,to:to,k:k,pts:pts,len:L,cum:cum,w:o.w||7,valves:o.valves||[],marks:o.marks||[],fx:o.fx||null,label:o.label||'',chamber:!!o.chamber};
+  E[id]=e;EL.push(e);(OUT[from]=OUT[from]||[]).push(id);return e;
+}
+/* 心臓 */
+ed('ra_rv','ra','rv','v',[[104,246],[104,284]],{w:15,chamber:1,valves:[{id:'tri',type:'av',at:19}],marks:[{at:.04,id:'ra'},{at:.88,id:'rv'}]});
+ed('pa','rv','pf','v',[[104,284],[120,278],[120,206]],{w:8,valves:[{id:'pul',type:'sl',at:9}],marks:[{at:.5,id:'pa'}]});
+ed('lungR','pf','lro','bed',[[120,206],[92,206],[72,199],[54,209],[50,224],[60,236],[80,238]],{w:6,label:'右肺へ',marks:[{at:.5,id:'lung'}],fx:{o2:.98,co2:.12}});
+ed('lungL','pf','llo','bed',[[120,206],[148,206],[168,199],[186,209],[190,224],[180,236],[160,238]],{w:6,label:'左肺へ',marks:[{at:.5,id:'lung'}],fx:{o2:.98,co2:.12}});
+ed('pvR','lro','la','a',[[80,238],[136,238],[136,254]],{w:8,marks:[{at:.45,id:'pv'},{at:.97,id:'pulm_circ'}]});
+ed('pvL','llo','la','a',[[160,238],[136,238],[136,254]],{w:8,marks:[{at:.45,id:'pv'},{at:.97,id:'pulm_circ'}]});
+ed('la_lv','la','lv','a',[[136,248],[136,286]],{w:15,chamber:1,valves:[{id:'mit',type:'av',at:19}],marks:[{at:.04,id:'la'},{at:.88,id:'lv'}]});
+ed('ao','lv','arch','a',[[136,286],[154,286],[154,172]],{w:10,valves:[{id:'aor',type:'sl',at:9}],marks:[{at:.55,id:'ao'}]});
+/* 頭へ */
+ed('carotid','arch','br_in','a',[[154,172],[154,126]],{w:6,label:'脳へ（頸動脈）',marks:[{at:.5,id:'carotid'}]});
+ed('brain','br_in','br_out','bed',[[154,126],[150,100],[138,80],[120,66],[102,80],[92,102],[94,126]],{w:6,marks:[{at:.5,id:'brain'}],fx:{o2:.4,co2:.74,nut:.3}});
+ed('jv','br_out','ra','v',[[94,126],[94,176],[104,204],[104,246]],{w:7,marks:[{at:.3,id:'jv'},{at:.75,id:'svc'},{at:.97,id:'sys_circ'}]});
+/* 下半身へ */
+ed('dao_top','arch','a1','a',[[154,172],[216,172],[216,312]],{w:9,label:'からだの下へ（大動脈）',marks:[{at:.3,id:'dao'}]});
+ed('ha','a1','liv_in','a',[[216,312],[130,312],[118,320],[112,330]],{w:5,label:'肝臓へ（肝動脈）',marks:[{at:.5,id:'ha'}]});
+ed('dao_m1','a1','a2','a',[[216,312],[216,346]],{w:9,label:'下へ'});
+ed('mes','a2','gut_in','a',[[216,346],[176,346]],{w:5,label:'小腸へ',marks:[{at:.5,id:'mes'}]});
+ed('gut','gut_in','gut_out','bed',[[176,346],[160,340],[142,346],[158,352],[142,358],[158,364],[142,370]],{w:5,marks:[{at:.5,id:'gut'}],fx:{nut:.96,o2:.55,co2:.6}});
+ed('portal','gut_out','liv_in','v',[[142,370],[120,370],[112,350],[112,330]],{w:6,marks:[{at:.5,id:'portal'}]});
+ed('liver','liv_in','liv_out','bed',[[112,330],[98,322],[84,330],[72,322],[62,326]],{w:6,marks:[{at:.5,id:'liver'}],fx:{nut:.55,urea:.85,o2:.42}});
+ed('hv','liv_out','ivc_l','v',[[62,326],[28,326]],{w:6,marks:[{at:.5,id:'hv'}]});
+ed('dao_m2','a2','a3','a',[[216,346],[216,392]],{w:9,label:'下へ'});
+ed('renal_a','a3','kid_in','a',[[216,392],[150,392]],{w:5,label:'腎臓へ',marks:[{at:.5,id:'renal_a'}]});
+ed('kidney','kid_in','kid_out','bed',[[150,392],[140,384],[132,396],[120,402],[108,388],[98,396],[90,404]],{w:5,marks:[{at:.5,id:'kidney'}],fx:{urea:.04,o2:.55}});
+ed('kv','kid_out','ivc_k','v',[[90,404],[28,404]],{w:6,marks:[{at:.5,id:'renal_v'}]});
+ed('dao_end','a3','tis_in','a',[[216,392],[216,436],[186,436]],{w:9,label:'からだの各組織へ',marks:[{at:.5,id:'dao_end'}]});
+ed('tissue','tis_in','tis_out','bed',[[186,436],[170,436],[160,426],[148,446],[136,426],[124,446],[112,426],[100,436],[92,436]],{w:5,marks:[{at:.5,id:'tissue'}],fx:{o2:.3,co2:.82,nut:.28}});
+ed('tv','tis_out','ivc_k','v',[[92,436],[28,436],[28,404]],{w:6,marks:[{at:.4,id:'tv'}]});
+ed('ivc1','ivc_k','ivc_l','v',[[28,404],[28,326]],{w:8,marks:[{at:.5,id:'ivc'}]});
+ed('ivc2','ivc_l','ra','v',[[28,326],[28,262],[84,262],[104,248]],{w:9,marks:[{at:.5,id:'ivc2'},{at:.97,id:'sys_circ'}]});
+/* 分岐ノード名 */
+var CHOICE_NODES={pf:'肺へ',arch:'どちらへ？',a1:'どちらへ？',a2:'どちらへ？',a3:'どちらへ？'};
+var SEG_TYPE={a:'動脈血',v:'静脈血'};
+function choiceFor(n){var o=OUT[n]||[];return o.length>1?o:null;}
+function phase(t){return((t%P)+P)%P;}
+function gateOpen(g,t){
+  var ph=phase(t),a,b;if(g.type==='av'){a=0.02;b=0.5;}else{a=0.5;b=0.9;}
+  var e=0.06,up=Math.min(1,Math.max(0,(ph-a)/e)),dn=Math.min(1,Math.max(0,(b-ph)/e));return Math.min(up,dn);
+}
+function gateIsOpen(g,t){return gateOpen(g,t)>0.85;}
+function posOn(e,d){
+  if(d<0)d=0;if(d>e.len)d=e.len;
+  var i=1;while(i<e.cum.length-1&&e.cum[i]<d)i++;
+  var a=e.pts[i-1],b=e.pts[i],sl=e.cum[i]-e.cum[i-1]||1,f=(d-e.cum[i-1])/sl;
+  return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,ang:Math.atan2(b[1]-a[1],b[0]-a[0])};
+}
+function newSim(){
+  var s={t:0,e:'ra_rv',d:0,want:{},bl:{o2:.35,co2:.65,nut:.4,urea:.3},boost:0,wait:null,choice:null,speed:1,ev:[],laps:0,seen:{}};
+  return s;
+}
+function pickEdge(s,node,id){s.want[node]=id;if(s.choice===node&&OUT[node].indexOf(id)>=0){s.ev.push({k:'pick',node:node,e:id});}}
+function stepSim(s,dt){
+  s.t+=dt;var e=E[s.e],i,m,mul=s.speed;
+  if(s.boost>0){mul*=BOOST;s.boost-=dt;if(s.boost<0)s.boost=0;}
+  if(e.k==='bed')mul*=BED_F;
+  var v=BASE*mul,nd=s.d+v*dt;s.wait=null;
+  /* 弁 */
+  for(i=0;i<e.valves.length;i++){
+    var g=e.valves[i];
+    if(s.d<g.at&&nd>=g.at){
+      if(gateIsOpen(g,s.t)){s.ev.push({k:'mark',id:g.id,valve:g});if(g.type==='sl')s.boost=0.9;}
+      else{nd=g.at-0.01;s.wait=g;}
+    }else if(s.d>=g.at-0.011&&s.d<g.at&&!gateIsOpen(g,s.t)){nd=s.d;s.wait=g;}
+  }
+  /* マーク */
+  for(i=0;i<e.marks.length;i++){m=e.marks[i];var md=m.at*e.len;if(s.d<md&&nd>=md)s.ev.push({k:'mark',id:m.id});}
+  /* 毛細血管などでの血液の変化 */
+  if(e.fx){var k=1-Math.exp(-dt*0.9),key;for(key in e.fx)s.bl[key]+=(e.fx[key]-s.bl[key])*k;}
+  s.d=nd;
+  if(s.d>=e.len){
+    var outs=OUT[e.to],nx=null;
+    if(outs.length===1)nx=outs[0];
+    else if(s.want[e.to]&&outs.indexOf(s.want[e.to])>=0){nx=s.want[e.to];delete s.want[e.to];}
+    if(nx){var left=s.d-e.len;s.e=nx;s.d=left;s.choice=null;s.ev.push({k:'enter',e:nx});if(e.to==='ra')s.laps++;}
+    else{s.d=e.len;if(s.choice!==e.to){s.choice=e.to;s.ev.push({k:'choice',node:e.to});}}
+  }
+  /* 分岐が近づいたら選択肢を出す */
+  var rem=E[s.e].len-s.d;
+  if(!s.choice&&choiceFor(E[s.e].to)&&rem<46){s.choice=E[s.e].to;s.ev.push({k:'choice',node:s.choice});}
+}
+function oxyState(s){return s.bl.o2>=0.62?'a':'v';}
+
+/* ---------- 解説（中学理科）。g: 分類 / t: 名前 / b: 本文 / q: 確認問題（採点なし）---------- */
+var GROUPS=[['heart','心臓'],['vessel','血管'],['organ','器官'],['mix','しくみ']];
+var FACTS={
+ra:{g:'heart',t:'右心房',b:'全身をまわってきた血液が入る部屋。酸素が少なく二酸化炭素が多い「静脈血」です。心房は血液を受け入れる部屋、心室は送り出す部屋。'},
+tri:{g:'heart',t:'三尖弁（弁）',b:'右心房と右心室のあいだの弁。心室が縮むとき血液が心房へ逆流しないよう、一方通行にしています。心臓には弁が4つあります。',q:{q:'心臓の弁のはたらきは？',o:['血液を温める','血液の逆流を防ぐ','酸素をつくる'],a:1,x:'弁は血液が逆戻りしないように、一方通行にしています。'}},
+rv:{g:'heart',t:'右心室',b:'ここが縮んで、血液を肺へ送り出します。肺までは近いので、壁は左心室よりうすめです。'},
+pul:{g:'heart',t:'肺動脈弁（弁）',b:'右心室から肺動脈へ出る出口の弁。心室が縮むときだけ開きます。心臓のドクン、という音は弁が閉じる音です。'},
+pa:{g:'vessel',t:'肺動脈',b:'心臓から出ていく血管が「動脈」。肺動脈には、酸素が少ない静脈血が流れています。',q:{q:'肺動脈を流れる血液は？',o:['動脈血','静脈血'],a:1,x:'肺動脈は名前は動脈でも、流れるのは静脈血。心臓から出る血管が動脈、心臓へ入る血管が静脈です。'}},
+lung:{g:'organ',t:'肺（肺胞と毛細血管）',b:'肺は小さなふくろ「肺胞」の集まり。まわりの毛細血管で、血液は酸素を受け取り、二酸化炭素を出します（ガス交換）。肺胞がたくさんあるので表面積が大きく、効率よく交換できます。血液の色が青から赤に変わるのが図のとおり。',q:{q:'肺で血液が出すのは？',o:['酸素','二酸化炭素','尿素'],a:1,x:'肺では酸素をもらい、二酸化炭素を出します。尿素は腎臓で除かれます。'}},
+pv:{g:'vessel',t:'肺静脈',b:'肺から心臓へ戻る血管。静脈ですが、酸素が多い動脈血が流れています。',q:{q:'肺静脈を流れる血液は？',o:['動脈血','静脈血'],a:0,x:'肺で酸素をもらったあとなので動脈血です。'}},
+pulm_circ:{g:'mix',t:'肺循環',b:'右心室 → 肺動脈 → 肺 → 肺静脈 → 左心房。この、肺をまわる道すじが「肺循環」です。静脈血が動脈血に変わります。'},
+la:{g:'heart',t:'左心房',b:'肺で酸素をもらった動脈血が戻ってくる部屋です。'},
+mit:{g:'heart',t:'僧帽弁（弁）',b:'左心房と左心室のあいだの弁。左心室が縮むとき、血液が心房へ戻らないようにします。'},
+lv:{g:'heart',t:'左心室',b:'全身へ血液を送り出す部屋。いちばん強い力が必要なので、心臓の中で壁がいちばん厚い筋肉でできています。'},
+aor:{g:'heart',t:'大動脈弁（弁）',b:'左心室から大動脈への出口の弁。心室が縮むと開き、心室がゆるむと閉じて血液の逆流を防ぎます。'},
+ao:{g:'vessel',t:'大動脈',b:'体でいちばん太い動脈。心臓から強い圧力で血液が出るので、壁は厚くて弾力があります。脈拍は、この拍動が動脈に伝わったものです。',q:{q:'動脈の壁が厚い理由は？',o:['血液の圧力が高いから','血液を冷やすため','酸素をためるため'],a:0,x:'心臓から勢いよく出る血液の圧力に耐えるため、動脈は壁が厚く弾力があります。'}},
+carotid:{g:'vessel',t:'頸動脈',b:'首を通って脳へ向かう動脈。首の横に指をあてると脈がふれます。'},
+brain:{g:'organ',t:'脳',b:'体重の約2%しかないのに、酸素とブドウ糖を全体の約20%も使います。血液が止まると数秒〜数分で働きが落ちるので、とくに大切に血液が送られます。血液は酸素と養分を渡し、二酸化炭素を受け取ります。'},
+jv:{g:'vessel',t:'頸静脈',b:'脳から戻る静脈血が流れる血管。この先で上大静脈につながります。'},
+svc:{g:'vessel',t:'上大静脈',b:'頭や腕など、体の上半分から戻る血液を右心房に集める太い静脈です。'},
+sys_circ:{g:'mix',t:'体循環',b:'左心室 → 大動脈 → 全身の毛細血管 → 大静脈 → 右心房。この、全身をまわる道すじが「体循環」。動脈血が酸素や養分を渡して静脈血になって戻ります。肺循環と体循環で、血液は心臓を2回通って1周します。',q:{q:'血液が1周するとき、心臓を通る回数は？',o:['1回','2回','3回'],a:1,x:'肺循環で1回、体循環で1回、合計2回心臓を通ります。（二重循環）'}},
+dao:{g:'vessel',t:'腹部の大動脈',b:'大動脈から、肝臓・小腸・腎臓などへ枝分かれして血液を届けます。どの器官へ行くかで、血液が受け取るものが変わります。'},
+ha:{g:'vessel',t:'肝動脈',b:'肝臓の細胞に酸素を届ける動脈血の通り道です。'},
+mes:{g:'vessel',t:'小腸への動脈',b:'小腸のはたらきに必要な酸素を届けます。'},
+gut:{g:'organ',t:'小腸（養分の吸収）',b:'食べ物は小腸で消化され、内側のひだ（柔毛）から吸収されます。ブドウ糖とアミノ酸は毛細血管へ、脂肪は（脂肪酸とモノグリセリドが）リンパ管へ入ります。血液中の養分が増えます。',q:{q:'小腸で、ブドウ糖はどこへ吸収される？',o:['毛細血管','リンパ管だけ','気管'],a:0,x:'ブドウ糖とアミノ酸は柔毛の毛細血管へ。脂肪はリンパ管へ吸収されます。'}},
+portal:{g:'vessel',t:'肝門脈',b:'小腸で吸収した養分をたっぷり含む血液を、肝臓へ運ぶ静脈。まず肝臓で処理してから全身へ回します。養分が多い静脈血です。'},
+liver:{g:'organ',t:'肝臓',b:'体内最大の臓器。①養分の貯蔵と調整（ブドウ糖をグリコーゲンにたくわえる）②有害なアンモニアを、害の少ない尿素に変える ③胆汁をつくる ④有害物質の分解（解毒）。血液中の尿素がここで増えます。',q:{q:'肝臓でアンモニアは何に変えられる？',o:['尿素','二酸化炭素','ブドウ糖'],a:0,x:'アンモニアは尿素に変えられ、あとで腎臓でこし取られます。'}},
+hv:{g:'vessel',t:'肝静脈',b:'肝臓を出た血液が下大静脈へ向かう血管です。'},
+renal_a:{g:'vessel',t:'腎動脈',b:'腎臓へ血液を運ぶ動脈。腎臓は血液をたくさん受け取る器官です。'},
+kidney:{g:'organ',t:'腎臓',b:'血液から尿素などの不要物と余分な水分・塩分をこし取り、尿をつくります。1日に約150Lの血液がこされ、尿になるのは約1.5Lほど。ほとんどの水分と必要なものは血液に戻ります。血液中の尿素が大きく減ります。',q:{q:'腎臓を通ると血液中で減るものは？',o:['尿素','酸素のすべて','赤血球'],a:0,x:'腎臓のはたらきは、尿素などの不要物をこしとることです。'}},
+renal_v:{g:'vessel',t:'腎静脈',b:'腎臓で余分なものを除かれた血液が戻る血管。尿素がとても少ない血液が流れています。'},
+dao_end:{g:'vessel',t:'細動脈',b:'全身の組織へ向かって細く枝分かれした動脈です。'},
+tissue:{g:'organ',t:'からだの各組織',b:'血液は毛細血管から、酸素と養分を細胞に渡し、二酸化炭素と不要物を受け取ります。細胞では養分と酸素を使ってエネルギーを取り出し（細胞呼吸）、二酸化炭素と水が出ます。実際は組織液を通して物質がやりとりされます。',q:{q:'細胞呼吸でできるものは？',o:['エネルギーと二酸化炭素','酸素と尿素','ブドウ糖'],a:0,x:'養分（ブドウ糖など）と酸素から、エネルギー・二酸化炭素・水ができます。'}},
+tv:{g:'vessel',t:'細静脈',b:'組織から出た血液を集めて、太い静脈に合流させる細い静脈です。'},
+ivc:{g:'vessel',t:'下大静脈',b:'腰から下の血液を右心房へ戻す太い静脈。静脈には逆流を防ぐ「弁」があり、筋肉の動きが血液を押し上げます。',q:{q:'静脈の中にある弁のはたらきは？',o:['血液の逆流を防ぐ','酸素を運ぶ','血液をつくる'],a:0,x:'静脈は圧力が低いので、弁で逆流を防いでいます。'}},
+ivc2:{g:'vessel',t:'下大静脈（右心房へ）',b:'これで体循環は一周。心臓へ戻る血液が右心房に入ります。'},
+cap:{g:'mix',t:'毛細血管',b:'壁が1層の細胞でできた、とても細い血管。赤血球が1列で通るほど細く、流れはゆっくり。だから酸素や養分をじっくり受け渡せます。',cond:1},
+rbc:{g:'mix',t:'赤血球（あなた）',b:'中央がへこんだ円盤形で、核はなく、ヘモグロビンをもっています。ヘモグロビンは酸素が多いところで酸素と結びつき、少ないところで酸素を離します。寿命は約120日。血液は赤血球のほか、白血球・血小板・血しょうからできています。',cond:1,q:{q:'酸素を運ぶのは？',o:['赤血球','白血球','血小板'],a:0,x:'白血球は細菌などを食べて体を守り、血小板は出血を止めます。血しょうは養分や二酸化炭素などを運びます。'}},
+color:{g:'mix',t:'動脈血と静脈血',b:'酸素を多く含む血液が動脈血（鮮やかな赤）、少ない血液が静脈血（暗い赤）。図では動脈血を赤、静脈血を青で表しますが、本物の静脈血は青くなく、暗い赤色です。動脈血・静脈血は血管の種類ではなく、酸素の量で決まります。',cond:1}
+};
+var NAMES={ra:1};
+
+
+(function(){
+var $=function(i){return document.getElementById(i);},cv=$('cv'),cx=cv.getContext('2d');
+var CW=0,CH=0,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);}
+resize();addEventListener('resize',resize);
+var S=newSim(),seen={},inQ={},Q=[],cur=null,started=false,ov=true,here='',lastMark='';
+var CAM={x:120,y:235,z:1},SPD=[0.6,1,1.8],SPN=['ゆっくり','ふつう','はやい'],spi=1,mute=true,PT=[],spawnT=0,ACT=0;
+try{seen=JSON.parse(localStorage.getItem('circ_seen')||'{}')||{};mute=localStorage.getItem('circ_mute')!=='0';}catch(e){}
+function save(){try{localStorage.setItem('circ_seen',JSON.stringify(seen));}catch(e){}}
+var COL={a:'#d9485f',v:'#3f7fd6'},WALL='#2b3548';
+var GA=[['o2','酸素','#9fdcff'],['co2','二酸化炭素','#c9c9c9'],['nut','養分','#ffd166'],['urea','尿素','#c79bff']];
+$('gauges').innerHTML=GA.map(function(g){return '<div class="g"><b><i style="background:'+g[2]+'"></i>'+g[1]+'</b><div class="bar"><span id="g_'+g[0]+'" style="background:'+g[2]+'"></span></div></div>';}).join('');
+var LABELS=[
+['脳',123,50,'brain',6.5,'o'],['右肺',46,198,'lung',5.5,'o'],['左肺',194,198,'lung',5.5,'o'],
+['右心房',104,254,'ra',3.6,'o'],['右心室',104,281,'rv',3.6,'o'],['左心房',136,254,'la',3.6,'o'],['左心室',136,281,'lv',3.6,'o'],
+['肝臓',84,344,'liver',6,'o'],['小腸',186,372,'gut',5.5,'o'],['腎臓',120,385,'kidney',5,'o'],['からだの各組織',132,463,'tissue',5.5,'o'],
+['肺動脈',126,226,'pa',3.8,'v'],['肺静脈',66,250,'pv',3.8,'a'],['大動脈',224,236,'ao',4,'a'],['下大静脈',34,296,'ivc',4,'v'],
+['頸動脈',160,150,'carotid',3.8,'a'],['頸静脈',88,150,'jv',3.8,'v'],['肝門脈',126,362,'portal',3.8,'v'],['肝動脈',170,308,'ha',3.8,'a'],
+['腎動脈',182,388,'renal_a',3.8,'a'],['腎静脈',58,400,'renal_v',3.8,'v'],['肝静脈',44,322,'hv',3.8,'v'],['毛細血管',196,440,'cap',3.8,'o']
+];
+var PROMPT={pf:'肺動脈が左右に分かれます。どっちの肺へ？',arch:'大動脈が枝分かれ。頭へ行く？ それとも体の下へ？',a1:'肝臓への枝分かれです',a2:'小腸への枝分かれです',a3:'腎臓への枝分かれです'};
+/* ---------- カード ---------- */
+function paused(){return !started||cur!==null||!$('book').hidden;}
+function enqueue(id){if(!FACTS[id]||seen[id]||inQ[id])return;inQ[id]=1;Q.push(id);if(cur===null)nextCard();}
+function nextCard(){if(!Q.length){cur=null;$('card').hidden=true;return;}openCard(Q.shift());}
+function openCard(id){
+  var f=FACTS[id],gn='';GROUPS.forEach(function(g){if(g[0]===f.g)gn=g[1];});
+  cur=id;$('cg').textContent=gn;$('ct').textContent=f.t;$('cb').textContent=f.b;
+  var q=f.q;$('cq').hidden=!q;$('cqx').hidden=true;
+  if(q){$('cqq').textContent='ちょっと確認：'+q.q;var h='';q.o.forEach(function(o,i){h+='<button class="o" data-i="'+i+'">'+o+'</button>';});$('cqo').innerHTML=h;}
+  $('card').hidden=false;$('card').scrollTop=0;seen[id]=1;delete inQ[id];save();
+}
+$('cqo').addEventListener('click',function(ev){
+  var b=ev.target.closest('.o');if(!b||!cur)return;var q=FACTS[cur].q,i=+b.dataset.i,ok=i===q.a;
+  var all=$('cqo').children;for(var k=0;k<all.length;k++){all[k].disabled=true;if(k===q.a)all[k].classList.add('ok');}
+  if(!ok)b.classList.add('ng');
+  $('cqx').textContent=(ok?'せいかい！ ':'おしい！ ')+q.x;$('cqx').hidden=false;
+});
+$('cok').onclick=function(){cur=null;if(Q.length)nextCard();else{$('card').hidden=true;}};
+/* ずかん */
+function buildBook(){
+  var h='';GROUPS.forEach(function(g){h+='<h3>'+g[1]+'</h3>';for(var id in FACTS){var f=FACTS[id];if(f.g!==g[0])continue;h+=seen[id]?'<button class="it" data-id="'+id+'">'+f.t+'</button>':'<span class="it no">？？？</span>';}});
+  $('bl').innerHTML=h;
+}
+$('bBook').onclick=function(){buildBook();$('book').hidden=false;};
+$('bcl').onclick=function(){$('book').hidden=true;};
+$('bl').addEventListener('click',function(ev){var b=ev.target.closest('.it');if(b&&b.dataset.id){openCard(b.dataset.id);}});
+/* ボタン */
+$('bOv').onclick=function(){ov=!ov;$('bOv').textContent=ov?'もどる':'全体図';};
+$('bSp').onclick=function(){spi=(spi+1)%3;S.speed=SPD[spi];$('bSp').textContent=SPN[spi];};
+$('bSnd').onclick=function(){mute=!mute;try{localStorage.setItem('circ_mute',mute?'1':'0');}catch(e){}upSnd();if(!mute)beep(0);};
+function upSnd(){$('bSnd').textContent=mute?'音 OFF':'音 ON';}upSnd();
+$('go').onclick=function(){$('ttl').hidden=true;started=true;ov=false;$('bOv').textContent='全体図';setTimeout(function(){enqueue('rbc');},900);};
+$('cr').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||!S.choice)return;pickEdge(S,S.choice,b.dataset.e);S.ev.length=0;buildChoice();});
+function buildChoice(){
+  var n=S.choice;if(!n){$('choice').hidden=true;return;}
+  var o=OUT[n],h='';o.forEach(function(id){h+='<button data-e="'+id+'" class="'+(S.want[n]===id?'on':'')+'">'+E[id].label+'</button>';});
+  $('cp').textContent=PROMPT[n]||'どっちへ？';$('cr').innerHTML=h;$('choice').hidden=false;
+}
+var msgT=0;function toast(t){$('msg').textContent=t;$('msg').classList.add('on');msgT=2.2;}
+/* ラベルのタップ */
+cv.addEventListener('pointerdown',function(ev){
+  if(paused())return;
+  var z=CAM.z,wx=CAM.x+(ev.clientX-CW/2)/z,wy=CAM.y+(ev.clientY-CH*0.46)/z,best=null,bd=1e9;
+  LABELS.forEach(function(l){var hw=l[0].length*l[4]*0.5+3,dx=Math.abs(wx-l[1]),dy=Math.abs(wy-l[2]);if(dx<hw&&dy<l[4]*0.9+3){var d=dx+dy;if(d<bd){bd=d;best=l;}}});
+  if(best){if(seen[best[3]]){openCard(best[3]);}else toast('「'+best[0]+'」はまだ通っていないよ。行ってみよう');}
+});
+/* ---------- イベント処理 ---------- */
+function onMark(id){
+  if(FACTS[id])here=FACTS[id].t;
+  enqueue(id);
+}
+function handle(){
+  var ev=S.ev,i;
+  for(i=0;i<ev.length;i++){
+    var e=ev[i];
+    if(e.k==='mark')onMark(e.id);
+    else if(e.k==='enter'){
+      var ed2=E[e.e];
+      if(ed2.k==='bed')enqueue('cap');
+      if(e.e==='pvR'||e.e==='pvL')enqueue('color');
+      buildChoice();
+    }
+    else if(e.k==='choice')buildChoice();
+  }
+  ev.length=0;
+}
+/* ---------- 音 ---------- */
+var AC=null;
+function beep(n){
+  if(mute)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='sine';o.frequency.setValueAtTime(n?70:90,t);o.frequency.exponentialRampToValueAtTime(40,t+0.16);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(n?0.22:0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.22);}catch(e){}
+}
+var lastPh=0,lastTh=0;
+/* ---------- 描画 ---------- */
+function mix(a,b,f){var r=[],i;for(i=0;i<3;i++)r.push(Math.round(a[i]+(b[i]-a[i])*f));return 'rgb('+r.join(',')+')';}
+var C_V=[110,24,48],C_A=[255,70,90];
+function path(pts){cx.beginPath();cx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)cx.lineTo(pts[i][0],pts[i][1]);}
+function blob(x,y,rx,ry,fill,stroke,rot){cx.beginPath();cx.ellipse(x,y,rx,ry,rot||0,0,6.2832);cx.fillStyle=fill;cx.fill();if(stroke){cx.strokeStyle=stroke;cx.lineWidth=0.9;cx.stroke();}}
+function drawBody(){
+  cx.fillStyle='#10161f';cx.strokeStyle='#26303f';cx.lineWidth=1.4;
+  cx.beginPath();cx.ellipse(123,84,58,64,0,0,6.2832);cx.fill();cx.stroke();
+  cx.beginPath();cx.rect(86,130,76,32);cx.fill();
+  cx.beginPath();if(cx.roundRect)cx.roundRect(6,150,228,318,46);else cx.rect(6,150,228,318);cx.fill();cx.stroke();
+  cx.fillStyle='#10161f';cx.fillRect(88,134,72,22);
+}
+function pulseAt(t){var ph=phase(t);return(ph>0.5&&ph<0.9)?Math.sin((ph-0.5)/0.4*Math.PI):0;}
+function drawOrgans(){
+  var pu=pulseAt(S.t);
+  blob(123,86,40,34,'#2e2838','#5a4d6c');
+  cx.strokeStyle='#4a3f5a';cx.lineWidth=0.8;[[-22,0],[0,-8],[20,2]].forEach(function(o){cx.beginPath();cx.arc(123+o[0],86+o[1],12,0.5,2.6);cx.stroke();});
+  blob(68,220,30,29,'#4a2e3a','#8a5566');blob(172,220,30,29,'#4a2e3a','#8a5566');
+  cx.fillStyle='#4a2f22';cx.strokeStyle='#a8643f';cx.lineWidth=0.9;path([[58,308],[128,306],[124,334],[88,356],[60,336]]);cx.closePath();cx.fill();cx.stroke();
+  blob(158,356,26,26,'#3d3420','#6e5e30');
+  blob(101,397,13,17,'#5a3030','#a06060',0.25);blob(139,397,13,17,'#5a3030','#a06060',-0.25);
+  cx.beginPath();cx.moveTo(120,376);cx.lineTo(120,402);cx.strokeStyle='#a06060';cx.lineWidth=1.4;cx.stroke();
+  cx.fillStyle='#1d2535';cx.strokeStyle='#3a4660';cx.beginPath();if(cx.roundRect)cx.roundRect(84,412,102,42,14);else cx.rect(84,412,102,42);cx.fill();cx.stroke();
+  /* 心臓 */
+  cx.save();cx.translate(120,268);cx.scale(1+0.045*pu,1+0.045*pu);cx.translate(-120,-268);
+  cx.beginPath();cx.moveTo(120,300);cx.bezierCurveTo(86,282,84,246,102,240);cx.bezierCurveTo(112,236,120,242,120,246);cx.bezierCurveTo(120,242,130,236,142,240);cx.bezierCurveTo(158,246,154,282,120,300);cx.closePath();
+  cx.save();cx.clip();cx.fillStyle='#24385e';cx.fillRect(80,230,40,80);cx.fillStyle='#6a2a40';cx.fillRect(120,230,44,80);cx.restore();
+  cx.strokeStyle='#7a8aa8';cx.lineWidth=1;cx.stroke();cx.restore();
+}
+function pipes(){
+  var i,e,mid;
+  for(i=0;i<EL.length;i++){e=EL[i];path(e.pts);cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=WALL;cx.lineWidth=e.w+2.2;cx.stroke();}
+  for(i=0;i<EL.length;i++){
+    e=EL[i];path(e.pts);
+    if(e.k==='bed'){var a=e.pts[0],b=e.pts[e.pts.length-1],g=cx.createLinearGradient(a[0],a[1],b[0],b[1]);
+      var c0=COL.a,c1=COL.v;if(e.id==='lungR'||e.id==='lungL'){c0=COL.v;c1=COL.a;}else if(e.id==='liver'){c0='#7a6ad0';}
+      g.addColorStop(0,c0);g.addColorStop(1,c1);cx.strokeStyle=g;}
+    else cx.strokeStyle=COL[e.k];
+    cx.lineWidth=e.w;cx.stroke();
+  }
+}
+function drawChoiceGlow(){
+  if(!S.choice)return;var o=OUT[S.choice],k=0.5+0.5*Math.sin(S.t*6+ACT*6);
+  o.forEach(function(id){var e=E[id];path(e.pts);cx.strokeStyle=(S.want[S.choice]===id)?'rgba(255,184,77,.85)':'rgba(255,255,255,'+(0.18+0.25*k)+')';cx.lineWidth=e.w+4.5;cx.stroke();});
+}
+function drawFlow(){
+  var i,j,e,n,sp,d,p,f;
+  for(i=0;i<EL.length;i++){
+    e=EL[i];if(e.chamber)continue;n=Math.max(1,Math.floor(e.len/15));sp=BASE*0.85*(e.k==='bed'?BED_F:1);
+    var r=Math.min(e.w*0.28,1.9);if(r<1)r=1;
+    for(j=0;j<n;j++){
+      d=((j/n)*e.len+S.t*sp)%e.len;p=posOn(e,d);f=d/e.len;
+      var col;if(e.k==='a')col=mix(C_A,C_A,0);else if(e.k==='v')col=mix(C_V,C_V,0);
+      else if(e.id==='lungR'||e.id==='lungL')col=mix(C_V,C_A,f);else col=mix(C_A,C_V,f);
+      if(e.k==='a')col='rgb(255,98,116)';
+      cx.beginPath();cx.ellipse(p.x,p.y,r*1.25,r*0.85,p.ang,0,6.2832);cx.fillStyle=col;cx.fill();
+    }
+  }
+}
+function drawValves(){
+  EL.forEach(function(e){e.valves.forEach(function(g){
+    var p=posOn(e,g.at),op=gateOpen(g,S.t),hw=e.w/2+0.6,cl=1-op;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.ang);cx.strokeStyle='#fff6dc';cx.lineWidth=1.7;cx.lineCap='round';
+    [-1,1].forEach(function(sg){cx.beginPath();cx.moveTo(-1.5,sg*hw);cx.lineTo(3.2,sg*hw*(1-0.92*cl));cx.stroke();});
+    cx.restore();
+  });});
+}
+function drawLabels(){
+  cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
+  LABELS.forEach(function(l){
+    cx.font='700 '+l[4]+'px "Zen Kaku Gothic New",sans-serif';
+    cx.globalAlpha=seen[l[3]]?1:0.72;
+    cx.lineWidth=l[4]*0.32;cx.strokeStyle='#0a0e14';cx.strokeText(l[0],l[1],l[2]);
+    cx.fillStyle=l[5]==='a'?'#ffa0ae':(l[5]==='v'?'#9cc8ff':'#eef1f6');cx.fillText(l[0],l[1],l[2]);
+  });
+  cx.globalAlpha=1;
+}
+function playerPos(){var e=E[S.e];return posOn(e,S.d);}
+function drawPlayer(){
+  var e=E[S.e],p=posOn(e,S.d),inBed=e.k==='bed',k=0.5+0.5*Math.sin(S.t*5);
+  var col=mix(C_V,C_A,Math.max(0,Math.min(1,(S.bl.o2-0.25)/0.7)));
+  cx.save();cx.translate(p.x,p.y);
+  cx.beginPath();cx.arc(0,0,8.5+k,0,6.2832);cx.fillStyle='rgba(255,255,255,.09)';cx.fill();
+  cx.rotate(p.ang);var rx=inBed?6.6:5.6,ry=inBed?3.6:5.6;
+  cx.beginPath();cx.ellipse(0,0,rx,ry,0,0,6.2832);cx.fillStyle=col;cx.fill();cx.lineWidth=0.7;cx.strokeStyle='rgba(255,255,255,.9)';cx.stroke();
+  cx.beginPath();cx.ellipse(0,0,rx*0.5,ry*0.5,0,0,6.2832);cx.fillStyle='rgba(0,0,0,.28)';cx.fill();
+  cx.restore();
+}
+function drawParticles(dt){
+  var i,q;
+  for(i=PT.length-1;i>=0;i--){q=PT[i];q.l-=dt;if(q.l<=0){PT.splice(i,1);continue;}
+    q.x+=q.vx*dt;q.y+=q.vy*dt;cx.globalAlpha=Math.min(1,q.l/0.25);cx.beginPath();cx.arc(q.x,q.y,1.25,0,6.2832);cx.fillStyle=q.c;cx.fill();}
+  cx.globalAlpha=1;
+}
+function spawn(dt){
+  var e=E[S.e];if(!e.fx)return;var p=posOn(e,S.d),key,diff;
+  for(key in e.fx){diff=e.fx[key]-S.bl[key];if(Math.abs(diff)<0.04)continue;
+    if(Math.random()<Math.min(1,Math.abs(diff)*6*dt)){
+      var a=Math.random()*6.2832,c=GA.filter(function(g){return g[0]===key;})[0][2];
+      if(diff>0)PT.push({x:p.x+Math.cos(a)*15,y:p.y+Math.sin(a)*15,vx:-Math.cos(a)*20,vy:-Math.sin(a)*20,l:0.75,c:c});
+      else PT.push({x:p.x+Math.cos(a)*5,y:p.y+Math.sin(a)*5,vx:Math.cos(a)*20,vy:Math.sin(a)*20,l:0.75,c:c});}}
+}
+function camStep(dt){
+  var p=playerPos(),tx,ty,tz,fz=Math.min(CW/118,CH/240);
+  if(ov||!started){tz=Math.min(CW/(WW+6),CH*0.9/(WH+6));tx=120;ty=235+ (CH*0.46-CH*0.5)/tz*0;}
+  else{tx=p.x;ty=p.y;tz=S.choice?fz*0.62:fz;}
+  var k=Math.min(1,dt*3.2);CAM.x+=(tx-CAM.x)*k;CAM.y+=(ty-CAM.y)*k;CAM.z+=(tz-CAM.z)*k;
+}
+function hud(){
+  GA.forEach(function(g){$('g_'+g[0]).style.width=Math.round(S.bl[g[0]]*100)+'%';});
+  var a=oxyState(S)==='a';$('sdot').style.background=a?'#ff4a62':'#7a1d38';$('stxt').textContent=a?'動脈血（酸素が多い）':'静脈血（酸素が少ない）';
+  $('here').textContent=(here?'いま：'+here:'')+(S.wait?'　弁が開くのを待っています':'');
+}
+var last=0;
+function frame(now){
+  var dt=Math.min(0.05,(now-last)/1000||0);last=now;ACT+=dt;
+  if(started&&!paused()){
+    stepSim(S,dt);handle();spawn(dt);
+    var ph=phase(S.t);if(ph<lastPh)beep(0);if(lastPh<0.5&&ph>=0.5)beep(1);lastPh=ph;
+  }else if(!started){S.t+=dt*0.6;}
+  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('on');}
+  camStep(dt);
+  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0a0e14';cx.fillRect(0,0,cv.width,cv.height);
+  var z=CAM.z;cx.setTransform(DPR*z,0,0,DPR*z,DPR*(CW/2-CAM.x*z),DPR*(CH*0.46-CAM.y*z));
+  drawBody();drawOrgans();pipes();drawChoiceGlow();drawFlow();drawValves();drawLabels();
+  if(started)drawPlayer();drawParticles(dt);
+  if(started)hud();
+  requestAnimationFrame(frame);
+}
+window.__dbg={S:S,seen:seen,pick:function(n,id){pickEdge(S,n,id);buildChoice();},skip:function(n){S.speed=n;},cam:CAM};
+requestAnimationFrame(frame);
+})();
+</script></body></html>
+
+</body></html>
